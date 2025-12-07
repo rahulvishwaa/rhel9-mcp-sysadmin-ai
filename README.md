@@ -71,7 +71,18 @@ python client.py "check system health"
 ## 📸 **Screenshots**
 
 ### Web Interface
-![Web UI - Coming Soon]
+here are some sample screenshots.
+
+<img width="1903" height="824" alt="image" src="https://github.com/user-attachments/assets/cba8dc71-c3a2-4f29-a09e-031f1bca8ec7" />
+
+<img width="1378" height="518" alt="image" src="https://github.com/user-attachments/assets/79b308b6-97bc-4367-b3a2-ad42f3e4c416" />
+
+<img width="1347" height="292" alt="image" src="https://github.com/user-attachments/assets/e55075cb-105b-4c9c-88a1-647a27b9f693" />
+
+<img width="1916" height="732" alt="image" src="https://github.com/user-attachments/assets/40a33403-85e9-4bb6-8943-5f36000dee91" />
+
+
+
 
 ---
 
@@ -1544,3 +1555,4 @@ This tool provides powerful system administration capabilities. Use responsibly 
 ⭐ **Star this repo if you find it useful!** ⭐
 
 </div>
+
