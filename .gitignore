@@ -1,0 +1,56 @@
+# Sensitive files - NEVER commit these
+.env
+*.key
+*.pem
+*_rsa
+*_rsa.pub
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+venv_client/
+env/
+ENV/
+*.egg-info/
+dist/
+
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# MCP Server build (we'll keep source only)
+mcp-server/build/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+logs/
+
+# Temporary files
+*.tmp
+*.bak
+*.backup
+.cache/
+
+# Setup scripts (local use only)
+prepare-for-github.ps1
+sync-to-server.ps1
+restore-to-server.ps1
+GITHUB_UPLOAD_GUIDE.md

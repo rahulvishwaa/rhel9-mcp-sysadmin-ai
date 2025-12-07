@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rahul's SysAdmin AI</title>
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0a0a0f;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Animated Background */
+        .animated-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            background: linear-gradient(125deg, #0a0a0f 0%, #1a0a2e 50%, #0a0a0f 100%);
+            overflow: hidden;
+        }
+
+        .animated-bg::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            top: -50%;
+            left: -50%;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(102, 126, 234, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(118, 75, 162, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 50% 50%, rgba(33, 150, 243, 0.1) 0%, transparent 50%);
+            animation: bgRotate 20s linear infinite;
+        }
+
+        @keyframes bgRotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Floating particles */
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: rgba(102, 126, 234, 0.6);
+            border-radius: 50%;
+            animation: float 15s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) translateX(0); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-100vh) translateX(50px); opacity: 0; }
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.95) 0%, rgba(118, 75, 162, 0.95) 100%);
+            backdrop-filter: blur(10px);
+            padding: 20px 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3), 0 0 40px rgba(102, 126, 234, 0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            z-index: 10;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .header-center {
+            flex: 1;
+            text-align: center;
+        }
+
+        .header-center h1 {
+            color: white;
+            font-size: 36px;
+            margin-bottom: 5px;
+            font-weight: 700;
+            text-shadow: 0 0 20px rgba(255,255,255,0.5), 0 0 40px rgba(102, 126, 234, 0.3);
+            letter-spacing: -0.5px;
+        }
+
+        .header-center h1 i {
+            animation: robotPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes robotPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .header-center h2 {
+            color: rgba(255,255,255,0.9);
+            font-size: 14px;
+            font-weight: 400;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+        }
+
+        .header-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            background: rgba(255,255,255,0.2);
+            color: white;
+        }
+
+        .header-status.connected {
+            background: rgba(76, 175, 80, 0.3);
+        }
+
+        .header-status.disconnected {
+            background: rgba(244, 67, 54, 0.3);
+        }
+
+        .header-btn {
+            padding: 10px 20px;
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            color: white;
+            margin-left: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .header-btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .header-btn:hover:not(:disabled) {
+            background: rgba(255,255,255,0.2);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(255,255,255,0.3);
+            border-color: rgba(255,255,255,0.5);
+        }
+
+        .header-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .header-btn.support-btn {
+            background: rgba(255,255,255,0.95);\n            color: #667eea;
+            border: 2px solid rgba(255,255,255,0.5);
+            font-weight: 700;
+        }
+
+        .header-btn.support-btn:hover {
+            background: white;
+            box-shadow: 0 4px 20px rgba(255,255,255,0.4);
+        }
+
+        /* Main Container */
+        .container {
+            flex: 1;
+            display: flex;
+            max-width: 1600px;
+            width: 100%;
+            margin: 24px auto;
+            gap: 24px;
+            padding: 0 24px;
+            overflow: hidden;
+            position: relative;
+            z-index: 5;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 300px;
+            background: rgba(45, 45, 45, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.05);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            position: relative;
+            z-index: 5;
+        }
+
+        .quick-actions {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .quick-actions h3 {
+            color: #e0e0e0;
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid transparent;
+            background: linear-gradient(90deg, #667eea, #764ba2) left bottom no-repeat;
+            background-size: 60px 2px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .quick-actions h3 i {
+            color: #667eea;
+            font-size: 18px;
+        }
+
+        .action-btn {
+            width: 100%;
+            padding: 14px 16px;
+            margin-bottom: 10px;
+            border: 1px solid rgba(102, 126, 234, 0.2);
+            border-radius: 10px;
+            background: rgba(58, 58, 58, 0.6);
+            backdrop-filter: blur(5px);
+            color: #e0e0e0;
+            cursor: pointer;
+            text-align: left;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .action-btn::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 3px;
+            background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+            transform: scaleY(0);
+            transition: transform 0.3s ease;
+        }
+
+        .action-btn:hover::before {
+            transform: scaleY(1);
+        }
+
+        .action-btn:hover:not(:disabled) {
+            background: rgba(102, 126, 234, 0.2);
+            border-color: #667eea;
+            transform: translateX(8px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        .action-btn i {
+            font-size: 16px;
+            width: 20px;
+            text-align: center;
+            color: #667eea;
+        }
+
+        .action-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Main Panel */
+        .main-panel {
+            flex: 1;
+            background: rgba(45, 45, 45, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.05);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+            z-index: 5;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .message {
+            max-width: 75%;
+            padding: 14px 18px;
+            border-radius: 16px;
+            animation: messageSlideIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            position: relative;
+        }
+
+        @keyframes messageSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .message-user {
+            align-self: flex-end;
+            background: linear-gradient(135deg, #2196f3 0%, #1976d2 100%);
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message-assistant {
+            align-self: flex-start;
+            background: linear-gradient(135deg, #4caf50 0%, #388e3c 100%);
+            color: white;
+            border-bottom-left-radius: 4px;
+        }
+
+        .message-system {
+            align-self: center;
+            background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
+            color: white;
+            text-align: center;
+            max-width: 85%;
+        }
+
+        .message-error {
+            align-self: center;
+            background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%);
+            color: white;
+            text-align: center;
+            max-width: 85%;
+        }
+
+        .message-header {
+            font-weight: 600;
+            margin-bottom: 5px;
+            font-size: 11px;
+            opacity: 0.9;
+        }
+
+        .message-content {
+            line-height: 1.6;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .typing-indicator {
+            display: none;
+            padding: 12px 16px;
+            background: #3a3a3a;
+            border-radius: 12px;
+            max-width: 60px;
+            align-self: flex-start;
+        }
+
+        .typing-indicator.active {
+            display: block;
+        }
+
+        .typing-indicator span {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: #667eea;
+            border-radius: 50%;
+            margin: 0 2px;
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+
+        .typing-indicator span:nth-child(1) {
+            animation-delay: -0.32s;
+        }
+
+        .typing-indicator span:nth-child(2) {
+            animation-delay: -0.16s;
+        }
+
+        @keyframes bounce {
+            0%, 80%, 100% {
+                transform: scale(0);
+            }
+            40% {
+                transform: scale(1);
+            }
+        }
+
+        .input-area {
+            padding: 24px;
+            background: rgba(37, 37, 37, 0.8);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            gap: 12px;
+        }
+
+        .input-field {
+            flex: 1;
+            padding: 14px 18px;
+            border: 2px solid rgba(102, 126, 234, 0.3);
+            border-radius: 12px;
+            background: rgba(58, 58, 58, 0.6);
+            backdrop-filter: blur(5px);
+            color: #e0e0e0;
+            font-size: 15px;
+            outline: none;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-family: inherit;
+        }
+
+        .input-field:focus {
+            border-color: #667eea;
+            background: rgba(58, 58, 58, 0.8);
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1), 0 4px 12px rgba(102, 126, 234, 0.2);
+            transform: translateY(-1px);
+        }
+
+        .send-btn {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .send-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .send-btn:hover::before {
+            left: 100%;
+        }
+
+        .send-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .send-btn:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .send-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Support Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: #2d2d2d;
+            border-radius: 12px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            animation: slideUp 0.3s;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 12px 12px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            font-size: 24px;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: background 0.3s;
+        }
+
+        .close-btn:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .modal-body {
+            padding: 30px;
+        }
+
+        .support-section {
+            margin-bottom: 30px;
+        }
+
+        .support-section h3 {
+            color: #8b9dff;
+            font-size: 20px;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #444;
+        }
+
+        .support-section p {
+            color: #b0b0b0;
+            line-height: 1.8;
+            margin-bottom: 10px;
+        }
+
+        .support-section ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .support-section ul li {
+            padding: 8px 0;
+            color: #b0b0b0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .support-section ul li i {
+            color: #8b9dff;
+            width: 20px;
+        }
+
+        .contact-info {
+            background: #3a3a3a;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+
+        .contact-info p {
+            margin: 5px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .contact-info i {
+            color: #8b9dff;
+            width: 20px;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #1a1a1a;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #555;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #777;
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="animated-bg"></div>
+    
+    <!-- Floating Particles -->
+    <div class="particle" style="left: 10%; animation-delay: 0s;"></div>
+    <div class="particle" style="left: 20%; animation-delay: 2s;"></div>
+    <div class="particle" style="left: 30%; animation-delay: 4s;"></div>
+    <div class="particle" style="left: 40%; animation-delay: 1s;"></div>
+    <div class="particle" style="left: 50%; animation-delay: 3s;"></div>
+    <div class="particle" style="left: 60%; animation-delay: 5s;"></div>
+    <div class="particle" style="left: 70%; animation-delay: 2.5s;"></div>
+    <div class="particle" style="left: 80%; animation-delay: 4.5s;"></div>
+    <div class="particle" style="left: 90%; animation-delay: 1.5s;"></div>
+    
+    <!-- Header -->
+    <div class="header">
+        <div class="header-left">
+            <div id="connectionStatus" class="header-status status-disconnected">
+                <i class="fas fa-circle"></i>
+                <span>Disconnected</span>
+            </div>
+            <button id="connectBtn" class="header-btn btn-connect">
+                <i class="fas fa-plug"></i>
+                <span>Connect</span>
+            </button>
+            <button id="disconnectBtn" class="header-btn btn-disconnect" disabled>
+                <i class="fas fa-unlink"></i>
+                <span>Disconnect</span>
+            </button>
+        </div>
+        <div class="header-center">
+            <h1><i class="fas fa-robot"></i> Rahul's SysAdmin AI</h1>
+            <h2>AI-Powered System Administrator</h2>
+        </div>
+        <div class="header-right">
+            <button class="support-btn" onclick="openSupportModal()">
+                <i class="fas fa-info-circle"></i>
+                <span>Help & Resources</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <!-- Quick Actions -->
+            <div class="quick-actions">
+                <h3><i class="fas fa-bolt"></i> Quick Actions</h3>
+                <button class="action-btn" data-action="system_info" disabled>
+                    <i class="fas fa-desktop"></i> System Information
+                </button>
+                <button class="action-btn" data-action="disk_usage" disabled>
+                    <i class="fas fa-hard-drive"></i> Disk Usage
+                </button>
+                <button class="action-btn" data-action="memory_status" disabled>
+                    <i class="fas fa-memory"></i> Memory Status
+                </button>
+                <button class="action-btn" data-action="list_services" disabled>
+                    <i class="fas fa-cogs"></i> Running Services
+                </button>
+                <button class="action-btn" data-action="list_users" disabled>
+                    <i class="fas fa-users"></i> System Users
+                </button>
+                <button class="action-btn" data-action="top_processes" disabled>
+                    <i class="fas fa-chart-bar"></i> Top Processes
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Chat Panel -->
+        <div class="main-panel">
+            <div id="chatMessages" class="chat-messages">
+            </div>
+            
+            <div class="typing-indicator" id="typingIndicator">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+            
+            <div class="input-area">
+                <input 
+                    type="text" 
+                    id="messageInput" 
+                    class="input-field" 
+                    placeholder="Type your message here..." 
+                    disabled
+                >
+                <button id="sendBtn" class="send-btn" disabled>
+                    <i class="fas fa-paper-plane"></i> Send
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Support Modal -->
+    <div id="supportModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-life-ring"></i> Support & Help</h2>
+                <button class="close-btn" onclick="closeSupport()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <!-- About Me Section -->
+                <div class="support-section">
+                    <h3><i class="fas fa-user"></i> About Me</h3>
+                    <p>
+                        Hi! I'm <strong>Rahul Vishwakarma</strong>, a DevOps Engineer passionate about automation, 
+                        system administration, and building intelligent tools that make infrastructure management easier.
+                    </p>
+                    <p>
+                        This AI-powered system administrator tool was built to help you manage Linux systems through 
+                        natural language commands, making complex tasks simple and accessible.
+                    </p>
+                </div>
+
+                <!-- What I Can Do Section -->
+                <div class="support-section">
+                    <h3><i class="fas fa-magic"></i> What I Can Do</h3>
+                    <ul>
+                        <li><i class="fas fa-check-circle"></i> <strong>System Monitoring:</strong> Check CPU, memory, disk usage, and system health</li>
+                        <li><i class="fas fa-check-circle"></i> <strong>User Management:</strong> Create, modify, and manage system users and groups</li>
+                        <li><i class="fas fa-check-circle"></i> <strong>Service Control:</strong> Start, stop, restart, and monitor system services</li>
+                        <li><i class="fas fa-check-circle"></i> <strong>File Operations:</strong> Create, read, update, delete, and manage files</li>
+                        <li><i class="fas fa-check-circle"></i> <strong>Package Management:</strong> Install, update, and remove software packages</li>
+                        <li><i class="fas fa-check-circle"></i> <strong>Network Configuration:</strong> Manage firewall, ports, and network settings</li>
+                        <li><i class="fas fa-check-circle"></i> <strong>Security Auditing:</strong> Check logs, failed logins, and security status</li>
+                        <li><i class="fas fa-check-circle"></i> <strong>Docker Management:</strong> Control containers and images</li>
+                        <li><i class="fas fa-check-circle"></i> <strong>Database Operations:</strong> Query and backup databases</li>
+                        <li><i class="fas fa-check-circle"></i> <strong>Performance Analysis:</strong> Diagnose slowness and resource issues</li>
+                    </ul>
+                    <p style="margin-top: 15px;">
+                        <strong>Over 100+ system administration operations available!</strong> Just ask in natural language, 
+                        and I'll help you accomplish your tasks.
+                    </p>
+                </div>
+
+                <!-- Contact Us Section -->
+                <div class="support-section">
+                    <h3><i class="fas fa-envelope"></i> Contact Us</h3>
+                    <p>
+                        Need help or have questions? Feel free to reach out!
+                    </p>
+                    <div class="contact-info">
+                        <p><i class="fas fa-user"></i> <strong>Name:</strong> Rahul Vishwakarma</p>
+                        <p><i class="fas fa-briefcase"></i> <strong>Role:</strong> DevOps Engineer</p>
+                        <p><i class="fas fa-envelope"></i> <strong>Email:</strong> rahulvishwakarmadmo@gmail.com </p>
+                        <p><i class="fab fa-github"></i> <strong>GitHub:</strong> https://github.com/rahulvishwaa </p>
+                        <p><i class="fab fa-linkedin"></i> <strong>LinkedIn:</strong> www.linkedin.com/in/rvishwa1999 </div>
+              
+                    </div>
+                </div>
+
+                <!-- How to Use Section -->
+                <div class="support-section">
+                    <h3><i class="fas fa-question-circle"></i> How to Use</h3>
+                    <ol style="padding-left: 20px; color: #666; line-height: 1.8;">
+                        <li>Click the <strong>Connect</strong> button to establish connection with MCP server</li>
+                        <li>Use <strong>Quick Actions</strong> for common tasks, or type your request in natural language</li>
+                        <li>For example: "Check disk health on node1" or "List all running services"</li>
+                        <li>The AI will execute commands and provide formatted results</li>
+                        <li>Click <strong>Disconnect</strong> when you're done</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const socket = io();
+        let isConnected = false;
+
+        // DOM elements
+        const connectBtn = document.getElementById('connectBtn');
+        const disconnectBtn = document.getElementById('disconnectBtn');
+        const supportBtn = document.getElementById('supportBtn');
+        const connectionStatus = document.getElementById('connectionStatus');
+        const messageInput = document.getElementById('messageInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const chatMessages = document.getElementById('chatMessages');
+        const typingIndicator = document.getElementById('typingIndicator');
+        const actionBtns = document.querySelectorAll('.action-btn');
+        const supportModal = document.getElementById('supportModal');
+
+        // Connect to MCP server
+        connectBtn.addEventListener('click', () => {
+            socket.emit('connect_mcp');
+            addMessage('system', 'Connecting to MCP server...');
+        });
+
+        // Disconnect from MCP server
+        disconnectBtn.addEventListener('click', () => {
+            socket.emit('disconnect_mcp');
+        });
+
+        // Support Modal Functions
+        function openSupportModal() {
+            supportModal.classList.add('active');
+        }
+
+        function closeSupport() {
+            supportModal.classList.remove('active');
+        }
+
+        // Close modal when clicking outside
+        supportModal.addEventListener('click', (e) => {
+            if (e.target === supportModal) {
+                closeSupport();
+            }
+        });
+
+        // Send message
+        sendBtn.addEventListener('click', sendMessage);
+        messageInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+
+        function sendMessage() {
+            const message = messageInput.value.trim();
+            if (!message || !isConnected) return;
+
+            addMessage('user', message);
+            socket.emit('send_message', { message });
+            messageInput.value = '';
+        }
+
+        // Quick action buttons
+        actionBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const action = btn.getAttribute('data-action');
+                const actionText = btn.textContent.trim();
+                socket.emit('quick_action', { action });
+                addMessage('user', actionText);
+            });
+        });
+
+        // Socket events
+        socket.on('status', (data) => {
+            addMessage('system', data.message);
+        });
+
+        socket.on('mcp_connected', (data) => {
+            if (data.success) {
+                isConnected = true;
+                connectBtn.disabled = true;
+                disconnectBtn.disabled = false;
+                messageInput.disabled = false;
+                sendBtn.disabled = false;
+                actionBtns.forEach(btn => btn.disabled = false);
+                
+                connectionStatus.innerHTML = '<i class="fas fa-circle"></i> <span>Connected</span>';
+                connectionStatus.className = 'header-status status-connected';
+                
+                addMessage('system', data.message);
+            } else {
+                addMessage('error', `Connection failed: ${data.error}`);
+            }
+        });
+
+        socket.on('mcp_disconnected', (data) => {
+            isConnected = false;
+            connectBtn.disabled = false;
+            disconnectBtn.disabled = true;
+            messageInput.disabled = true;
+            sendBtn.disabled = true;
+            actionBtns.forEach(btn => btn.disabled = true);
+            
+            connectionStatus.innerHTML = '<i class="fas fa-circle"></i> <span>Disconnected</span>';
+            connectionStatus.className = 'header-status status-disconnected';
+            
+            addMessage('system', data.message);
+        });
+
+        socket.on('message', (data) => {
+            addMessage(data.type, data.content, data.timestamp);
+        });
+
+        socket.on('error', (data) => {
+            addMessage('error', data.message);
+        });
+
+        socket.on('typing', (data) => {
+            typingIndicator.classList.toggle('active', data.typing);
+            if (data.typing) {
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+        });
+
+        // Add message to chat
+        function addMessage(type, content, timestamp) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message message-${type}`;
+            
+            const timeStr = timestamp || new Date().toLocaleTimeString('en-US', { 
+                hour: '2-digit', 
+                minute: '2-digit',
+                second: '2-digit'
+            });
+            
+            const labels = {
+                'user': '<i class="fas fa-user"></i> You',
+                'assistant': '<i class="fas fa-robot"></i> Rahul',
+                'system': '<i class="fas fa-info-circle"></i> System',
+                'error': '<i class="fas fa-exclamation-triangle"></i> Error'
+            };
+            
+            messageDiv.innerHTML = `
+                <div class="message-header">${labels[type]} [${timeStr}]</div>
+                <div class="message-content">${escapeHtml(content)}</div>
+            `;
+            
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>

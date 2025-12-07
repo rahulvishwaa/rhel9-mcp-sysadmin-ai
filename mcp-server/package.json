@@ -1,0 +1,34 @@
+{
+  "name": "rhel9-admin-mcp-server",
+  "version": "1.0.0",
+  "description": "MCP server for managing Linux RHEL9 administration tasks",
+  "type": "module",
+  "bin": {
+    "rhel9-admin": "./build/index.js"
+  },
+  "scripts": {
+    "build": "tsc && node -e \"require('fs').chmodSync('build/index.js', '755')\"",
+    "prepare": "npm run build",
+    "watch": "tsc --watch"
+  },
+  "keywords": [
+    "mcp",
+    "rhel9",
+    "linux",
+    "administration",
+    "system-management"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.4",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.5",
+    "typescript": "^5.7.2"
+  },
+  "files": [
+    "build"
+  ]
+}
